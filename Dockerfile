@@ -11,7 +11,6 @@ WORKDIR /app
 COPY backend/requirements.txt backend/
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/ backend/
-COPY data/people.json data/meta.json data/embeddings.npy data/
 COPY --from=web /web/dist frontend/dist
 ENV PORT=8000
 CMD ["sh", "-c", "cd backend && uvicorn main:app --host 0.0.0.0 --port ${PORT}"]

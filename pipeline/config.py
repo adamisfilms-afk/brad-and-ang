@@ -38,6 +38,7 @@ MIN_WORDS = 15
 # --- Paths ---
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 CACHE_DIR = os.path.join(REPO_ROOT, "cache")
-DATA_DIR = os.path.join(REPO_ROOT, "data")
+DATA_DIR = os.path.join(REPO_ROOT, "data")                  # intermediate files
+ARTIFACT_DIR = os.path.join(REPO_ROOT, "backend", "data")  # people.json, embeddings.npy, meta.json (shipped)
 PANTHEON_URL = "https://storage.googleapis.com/pantheon-public-data/person_2020_update.csv.bz2"
 PANTHEON_CSV = os.path.join(DATA_DIR, "raw", "person.csv")

@@ -4,7 +4,7 @@ from datetime import date
 from functools import lru_cache
 import numpy as np
 
-DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(__file__), "..", "data"))
+DATA_DIR = os.environ.get("DATA_DIR", os.path.join(os.path.dirname(__file__), "data"))
 LAUNCH = date(2026, 12, 1)
 SALT = os.environ.get("SECRET_SALT", "brad-or-angelina")
 

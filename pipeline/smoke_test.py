@@ -1,7 +1,7 @@
 """Nearest-neighbour quality gate. Usage: python smoke_test.py  |  python smoke_test.py --probe "Serena Williams" """
 import argparse, json, os, sys
 import numpy as np
-from config import DATA_DIR
+from config import ARTIFACT_DIR as DATA_DIR
 
 people = json.load(open(os.path.join(DATA_DIR, "people.json")))
 V = np.load(os.path.join(DATA_DIR, "embeddings.npy"))

@@ -5,6 +5,7 @@ import numpy as np
 from config import *
 
 def main():
+    os.makedirs(ARTIFACT_DIR, exist_ok=True)
     from sentence_transformers import SentenceTransformer
     import torch
     people = json.load(open(os.path.join(DATA_DIR, "pool.json")))
@@ -28,7 +29,7 @@ def main():
 
     vecs = vecs.astype(np.float32)
     vecs /= np.linalg.norm(vecs, axis=1, keepdims=True)
-    np.save(os.path.join(DATA_DIR, "embeddings.npy"), vecs)
+    np.save(os.path.join(ARTIFACT_DIR, "embeddings.npy"), vecs)
 
     excluded = {p["id"] for p in people
                 if p["occupation"] in SECRET_EXCLUDE_OCCUPATIONS or p["name"] in SECRET_EXCLUDE_NAMES}
@@ -38,10 +39,10 @@ def main():
         p["text_source"] = texts[p["id"]]["source"]
         p["secret_ok"] = p["id"] in secret_ids
     print(f"secret pool: {len(secret_ids)} (excluded {len(excluded)} sensitive people from secrets)")
-    json.dump(people, open(os.path.join(DATA_DIR, "people.json"), "w"), ensure_ascii=False)
+    json.dump(people, open(os.path.join(ARTIFACT_DIR, "people.json"), "w"), ensure_ascii=False)
     json.dump({"model_name": MODEL_NAME, "dim": int(vecs.shape[1]), "count": len(people),
                "secret_pool_size": SECRET_POOL_SIZE, "built_at": datetime.now(timezone.utc).isoformat(),
-               "long_text_mode": LONG_TEXT_MODE}, open(os.path.join(DATA_DIR, "meta.json"), "w"), indent=2)
+               "long_text_mode": LONG_TEXT_MODE}, open(os.path.join(ARTIFACT_DIR, "meta.json"), "w"), indent=2)
     print("embeddings", vecs.shape)
 
 if __name__ == "__main__":

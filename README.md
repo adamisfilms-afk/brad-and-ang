@@ -53,13 +53,11 @@ Edit `pipeline/config.py` (`MODEL_NAME`, `POOL_SIZE`, `SECRET_POOL_SIZE`, `LONG_
 
 ### Vercel (recommended)
 
-Import the GitHub repo in Vercel and leave the defaults. `vercel.json` already configures everything:
-- the frontend is built from `frontend/` and served from the CDN;
-- `/api/*` is rewritten to `api/index.py`, a Python function that wraps the FastAPI app in `backend/`;
-- `data/people.json`, `meta.json` and `embeddings.npy` are bundled with the function;
-- the root `requirements.txt` contains only the runtime dependencies (fastapi, numpy). The pipeline's dependencies live in `pipeline/requirements.txt` and are never installed on Vercel.
+Import the GitHub repo in Vercel. `vercel.json` defines two services, using Vercel Services (beta):
+- `web` (`frontend/`): the Vite app, served for every path except `/api/*`;
+- `api` (`backend/`): FastAPI (`main:app`), which receives `/api/*` with the full path. It is self-contained: its runtime data lives in `backend/data/`, and its dependencies are in `backend/requirements.txt`.
 
-Set the environment variable **`SECRET_SALT`** to a random string, or anyone can compute the daily answers from this public repo. To update the data, re-run the pipeline locally, then commit and push the new `data/` files.
+Set the environment variable **`SECRET_SALT`** to a random string, or anyone can compute the daily answers from this public repo. To update the data, re-run the pipeline locally (it writes to `backend/data/`), then commit and push.
 
 ### Docker
 
