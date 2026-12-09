@@ -1,0 +1,5 @@
+.venv
+cache
+data/raw
+frontend/node_modules
+frontend/dist

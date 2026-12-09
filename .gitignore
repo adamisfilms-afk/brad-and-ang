@@ -1,0 +1,8 @@
+.venv/
+cache/
+data/raw/
+data/pool.json
+data/texts.jsonl
+frontend/node_modules/
+frontend/dist/
+__pycache__/

@@ -1,0 +1,8 @@
+{
+  "model_name": "BAAI/bge-small-en-v1.5",
+  "dim": 384,
+  "count": 12000,
+  "secret_pool_size": 1500,
+  "built_at": "2026-12-09T21:59:50.784165+00:00",
+  "long_text_mode": "truncate"
+}

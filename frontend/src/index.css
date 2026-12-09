@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-ink: #1b1a22;
+  --color-paper: #f6f1e7;
+  --color-brad: #2f6fdb;
+  --color-angie: #d9336b;
+  --color-hot: #1f9d55;
+  --color-warm: #e0a100;
+  --color-cold: #d8433b;
+}
+
+body { @apply bg-paper text-ink font-sans antialiased; }
+
+@keyframes pop { 0% { transform: scale(.96); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+@keyframes flash { 0%,100% { box-shadow: 0 0 0 0 transparent } 30% { box-shadow: 0 0 0 3px var(--color-ink) } }
+.anim-pop { animation: pop .25s ease-out }
+.anim-flash { animation: flash .9s ease-in-out 2 }
