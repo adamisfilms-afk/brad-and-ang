@@ -51,6 +51,18 @@ Edit `pipeline/config.py` (`MODEL_NAME`, `POOL_SIZE`, `SECRET_POOL_SIZE`, `LONG_
 
 ## Deploy
 
+### Vercel (recommended)
+
+Import the GitHub repo in Vercel and leave the defaults. `vercel.json` already configures everything:
+- the frontend is built from `frontend/` and served from the CDN;
+- `/api/*` is rewritten to `api/index.py`, a Python function that wraps the FastAPI app in `backend/`;
+- `data/people.json`, `meta.json` and `embeddings.npy` are bundled with the function;
+- the root `requirements.txt` contains only the runtime dependencies (fastapi, numpy). The pipeline's dependencies live in `pipeline/requirements.txt` and are never installed on Vercel.
+
+Set the environment variable **`SECRET_SALT`** to a random string, or anyone can compute the daily answers from this public repo. To update the data, re-run the pipeline locally, then commit and push the new `data/` files.
+
+### Docker
+
 `docker build -t brad-or-angelina . && docker run -p 8000:8000 brad-or-angelina`. This produces one container (about 60 MB of data plus a slim Python image) that runs on Fly.io, Render or Railway. Set `SECRET_SALT` to change the daily sequence. To host the frontend separately, set `VITE_API_BASE_URL` at build time and `CORS_ORIGINS` on the backend.
 
 ## Attribution
