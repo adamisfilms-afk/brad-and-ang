@@ -5,7 +5,9 @@ import os
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
 MAX_SEQ_LENGTH = 512
 EMBED_PREFIX = ""            # same prefix for every person (symmetric comparison)
-LONG_TEXT_MODE = "truncate"  # "truncate" | "meanpool"
+LONG_TEXT_MODE = "meanpool"  # "truncate" | "meanpool" (average ~CHUNK_WORDS chunks of the intro)
+CHUNK_WORDS = 80             # meanpool chunk size, in words (whole sentences)
+ADD_HEADER = True            # prepend "American basketball player, born 1963." to what gets embedded
 
 # --- Pool ---
 MIN_BIRTH_YEAR = 1900        # only people born in this year or later

@@ -3,6 +3,8 @@
   "dim": 384,
   "count": 12000,
   "secret_pool_size": 1500,
-  "built_at": "2026-12-09T21:59:50.784165+00:00",
-  "long_text_mode": "truncate"
+  "built_at": "2026-12-14T22:27:04.495848+00:00",
+  "long_text_mode": "meanpool",
+  "add_header": true,
+  "chunk_words": 80
 }

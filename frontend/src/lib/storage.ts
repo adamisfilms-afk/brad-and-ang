@@ -1,9 +1,11 @@
-import type { Entry } from './api'
+import type { Entry, Gender } from './api'
 
 export type Board = {
   game: string
   entries: Entry[]          // anchors + guesses + hints, in submission order
   status: 'playing' | 'won' | 'gaveup'
+  gender: Gender           // M = Brad game (men only), F = Angelina game (women only)
+  clue?: string            // final-10 clue, once unlocked
 }
 
 let build = ''

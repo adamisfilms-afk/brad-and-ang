@@ -37,14 +37,15 @@ export default function App() {
         storage.practiceGame = game
       }
       const saved = storage.load(game)
-      if (saved) {
+      if (saved?.gender) {  // boards saved before the gender rule have no gender: start fresh
         setBoard(saved)
         if (saved.status !== 'playing') setReveal(await api.reveal(game))
         return
       }
-      const anchors = await Promise.all(dir.anchors.map(id => api.guess(game, id)))
-      const b: Board = { game, status: 'playing', entries: anchors.map(a => ({ ...a, anchor: true, n: 0 })) }
-      if (anchors.some(a => a.isWin)) b.status = 'won'
+      // One anchor reveals the secret's gender: Brad Pitt = a man, Angelina Jolie = a woman
+      const st = await api.start(game)
+      const a = await api.guess(game, st.anchorId)
+      const b: Board = { game, gender: st.gender, status: a.isWin ? 'won' : 'playing', entries: [{ ...a, anchor: true, n: 0 }] }
       update(b)
       if (b.status === 'won') setReveal(await api.reveal(game))
     } catch (e) { setError(String((e as Error).message)) }
@@ -56,8 +57,19 @@ export default function App() {
   const hints = board?.entries.filter(e => e.hint).length ?? 0
   const best = board ? Math.min(...board.entries.map(e => e.rank)) : 0
   const sorted = useMemo(() => [...(board?.entries ?? [])].sort((a, b) => a.rank - b.rank), [board])
-  const latest = board && board.entries.length > 2 ? board.entries[board.entries.length - 1] : null
-  const [brad, angie] = board?.entries.filter(e => e.anchor) ?? []
+  const latest = board && board.entries.length > 1 ? board.entries[board.entries.length - 1] : null
+  const anchor = board?.entries.find(e => e.anchor)
+  const isBrad = board?.gender === 'M'
+
+  // Final-10 clue: once any guess (or hint) lands in ranks 2-10, unlock a one-line description of the secret
+  useEffect(() => {
+    if (!board || board.status !== 'playing' || board.clue) return
+    const close = board.entries.find(e => e.rank >= 2 && e.rank <= 10)
+    if (!close) return
+    let live = true
+    api.clue(board.game, close.id).then(r => { if (live) update({ ...board, clue: r.clue }) }).catch(() => {})
+    return () => { live = false }
+  }, [board, update])
 
   const add = async (entry: Entry, b: Board) => {
     const prevBest = Math.min(...b.entries.map(e => e.rank))
@@ -105,7 +117,7 @@ export default function App() {
     const ents = board.entries.filter(e => !e.anchor)
     const sq = (c: string) => ents.filter(e => heat(e.rank) === c).length
     const title = mode === 'daily' ? `Brad or Angelina #${daily?.number}` : 'Brad or Angelina (practice)'
-    const side = brad && angie ? (brad.rank < angie.rank ? 'Team Brad 💙' : 'Team Angelina 💗') : ''
+    const side = isBrad ? 'Brad game 💙' : 'Angelina game 💗'
     const text = `${title}\n${board.status === 'won' ? `Got it in ${guesses} guess${guesses === 1 ? '' : 'es'}` : 'Gave up'}${hints ? ` + ${hints} hint${hints > 1 ? 's' : ''}` : ''} · ${side}\n🟩 ${sq('var(--color-hot)')}  🟨 ${sq('var(--color-warm)')}  🟥 ${sq('var(--color-cold)')}\n${location.origin}`
     navigator.clipboard?.writeText(text).then(() => setMsg({ text: 'Copied to clipboard!', tone: 'hot' }))
   }
@@ -140,26 +152,36 @@ export default function App() {
 
       {error && <p className="mt-6 rounded-lg bg-cold/15 p-3 text-sm">Couldn't reach the server: {error}</p>}
 
-      {/* The signature: which anchor is the secret closer to? */}
-      {brad && angie && (
-        <section className="mt-5 grid grid-cols-2 gap-3">
-          {[brad, angie].map((a, i) => {
-            const winner = (i === 0 ? brad.rank < angie.rank : angie.rank < brad.rank)
-            const c = i === 0 ? 'var(--color-brad)' : 'var(--color-angie)'
-            return (
-              <div key={a.id} className="rounded-xl border-2 p-3 transition" style={{ borderColor: c, background: winner ? c : 'white' }}>
-                <div className={`text-xs font-semibold uppercase tracking-wide ${winner ? 'text-white/80' : 'text-ink/50'}`}>{i === 0 ? 'Brad Pitt' : 'Angelina Jolie'}</div>
-                <div className={`font-display text-2xl font-extrabold tabular-nums ${winner ? 'text-white' : ''}`}>#{a.rank.toLocaleString()}</div>
-                {winner && <div className="text-xs font-medium text-white/90">closer ✓</div>}
-              </div>
-            )
-          })}
+      {/* The signature: Brad or Angelina? The anchor tells you if the secret is a man or a woman */}
+      {anchor && board && (
+        <section className="anim-pop mt-5 flex items-center gap-4 rounded-xl p-4 text-white"
+          style={{ background: isBrad ? 'var(--color-brad)' : 'var(--color-angie)' }}>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-semibold uppercase tracking-wide text-white/75">{isBrad ? "It's a Brad" : "It's an Angelina"}</div>
+            <div className="font-display text-xl font-extrabold leading-tight">The secret person is a {isBrad ? 'man' : 'woman'}</div>
+            <div className="mt-0.5 text-xs text-white/80">Only {isBrad ? 'men' : 'women'} count, out of {anchor.total.toLocaleString()} people</div>
+          </div>
+          <div className="text-right">
+            <div className="text-xs font-semibold text-white/75">{isBrad ? 'Brad Pitt' : 'Angelina Jolie'}</div>
+            <div className="font-display text-2xl font-extrabold tabular-nums">#{anchor.rank.toLocaleString()}</div>
+          </div>
+        </section>
+      )}
+
+      {board?.clue && board.status === 'playing' && (
+        <section role="status" className="anim-pop mt-3 flex items-start gap-3 rounded-xl border-2 border-ink bg-warm/25 p-3 shadow-[3px_3px_0_var(--color-ink)]">
+          <span className="text-2xl leading-none">🕵️</span>
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-ink/60">You're in the final 10. Here's a clue</div>
+            <div className="font-display text-lg font-extrabold leading-snug">{board.clue}</div>
+          </div>
         </section>
       )}
 
       {!done && (
         <section className="mt-5">
-          <GuessInput dir={dir} disabled={!board || busy} onPick={onPick}
+          <GuessInput dir={dir} gender={board?.gender ?? null} disabled={!board || busy} onPick={onPick}
+            onBlocked={(name, g) => setMsg({ text: `${name} is ${g}. Today's secret is a ${isBrad ? 'man' : 'woman'}, so only ${isBrad ? 'men' : 'women'} count.`, tone: 'warn' })}
             onUnknown={t => setMsg({ text: `"${t}" isn't on our list of ${total.toLocaleString()} famous people`, tone: 'warn' })} />
           <div className="mt-3 flex items-center gap-3 text-sm">
             <span className="text-ink/60">Guesses: <b className="text-ink">{guesses}</b>{hints > 0 && <> · Hints: <b className="text-ink">{hints}</b></>}</span>
@@ -182,7 +204,7 @@ export default function App() {
           <p className="text-sm text-ink/60">{reveal.secret.occupation}</p>
           <p className="mt-2 text-sm">
             {board!.status === 'won' ? <>Found in <b>{guesses}</b> guess{guesses === 1 ? '' : 'es'}{hints ? <> and <b>{hints}</b> hint{hints > 1 ? 's' : ''}</> : null}. </> : null}
-            {brad && angie && <>The secret was closer to <b style={{ color: brad.rank < angie.rank ? 'var(--color-brad)' : 'var(--color-angie)' }}>{brad.rank < angie.rank ? 'Brad' : 'Angelina'}</b>.</>}
+            {board!.clue && <>Clue: <i>{board!.clue}</i>.</>}
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button onClick={share} className="rounded-xl bg-ink px-4 py-2 font-semibold text-paper">Share result</button>
